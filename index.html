@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+<title>P2P User Management · Team Value System</title>
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; margin: 0; padding: 0; }
+body { background: #eef2f7; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.container { max-width: 1400px; width: 100%; background: white; border-radius: 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); padding: 24px; transition: 0.2s; }
+@media (max-width: 768px) { 
+  body { padding: 8px; }
+  .container { padding: 16px; border-radius: 20px; }
+}
+h2 { margin-top: 0; font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #e9eef3; padding-bottom: 20px; flex-wrap: wrap; }
+h2 span { background: #2563eb; color: white; font-size: 0.9rem; padding: 4px 12px; border-radius: 40px; }
+.p2p-badge { background: #8b5cf6; color: white; padding: 4px 12px; border-radius: 40px; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; }
+.button-group { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 20px; }
+.btn { background: white; border: 1px solid #cbd5e1; padding: 12px 24px; border-radius: 40px; font-weight: 600; color: #1e293b; cursor: pointer; transition: 0.15s; box-shadow: 0 2px 5px rgba(0,0,0,0.02); flex: 1 1 auto; min-width: 160px; }
+@media (max-width: 480px) { 
+  .btn { min-width: 100%; }
+  .button-group { flex-direction: column; }
+}
+.btn-primary { background: #2563eb; border-color: #2563eb; color: white; box-shadow: 0 8px 16px -4px #2563eb50; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+.card { background: #f9fcff; border-radius: 24px; padding: 24px; border: 1px solid #dee7f0; margin: 20px 0; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 16px; }
+.input-field { width: 100%; padding: 14px 18px; border: 1.5px solid #e2e8f0; border-radius: 30px; font-size: 0.95rem; transition: 0.15s; background: white; }
+.input-field:focus { border-color: #2563eb; outline: none; box-shadow: 0 0 0 4px #2563eb20; }
+.input-field[readonly] { background: #f1f5f9; border-color: #cbd5e1; color: #334155; cursor: not-allowed; }
+.submit-btn { background: #0f172a; color: white; border: none; padding: 14px 32px; border-radius: 40px; font-weight: 600; font-size: 1rem; margin-top: 20px; cursor: pointer; transition: 0.2s; border: 1px solid #0f172a; width: 100%; max-width: 300px; }
+@media (max-width: 768px) { .submit-btn { max-width: 100%; } }
+.submit-btn:hover { background: #1e293b; }
+.user-row { background: white; border-radius: 20px; padding: 16px; margin: 12px 0; display: flex; flex-direction: column; border-left: 8px solid; box-shadow: 0 4px 12px #00000008; transition: 0.1s; cursor: pointer; }
+@media (min-width: 768px) { 
+  .user-row { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.user-row:hover { background: #f1f5f9; }
+.user-id { font-weight: 700; min-width: 100px; color: #0f172a; }
+.user-main-info { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; }
+@media (min-width: 768px) { .user-main-info { width: auto; } }
+.user-values { display: flex; gap: 12px; flex-wrap: wrap; color: #334155; margin-top: 8px; }
+@media (min-width: 768px) { .user-values { margin-top: 0; } }
+.user-values span { background: #f1f4f9; padding: 6px 14px; border-radius: 40px; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 4px; }
+.partner-badge { background: #dbeafe !important; color: #1e40af; cursor: pointer; transition: 0.1s; }
+.partner-badge:hover { background: #bfdbfe !important; text-decoration: underline; }
+.mobile-badge { background: #dcfce7 !important; color: #166534; }
+.team-value-badge { background: #f3e8ff !important; color: #6b21a8; border: 1px dashed #8b5cf6; }
+.color-badge { width: 16px; height: 16px; border-radius: 16px; margin-right: 8px; box-shadow: 0 2px 6px currentColor; flex-shrink: 0; }
+.green { border-left-color: #22c55e; } .green .color-badge { background: #22c55e; }
+.red { border-left-color: #ef4444; } .red .color-badge { background: #ef4444; }
+.yellow { border-left-color: #eab308; } .yellow .color-badge { background: #eab308; }
+.grey { border-left-color: #6b7280; } .grey .color-badge { background: #6b7280; }
+.black { border-left-color: #0c0a2a; } .black .color-badge { background: #0c0a2a; }
+.detail-view { background: #f0f4fe; border-radius: 24px; padding: 20px; margin-top: 24px; border: 1px solid #b3d0ff; overflow-x: auto; }
+.record-item { display: flex; flex-direction: column; gap: 8px; border-bottom: 1px dashed #aac3e0; padding: 16px 8px; }
+@media (min-width: 768px) { 
+  .record-item { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.record-date { color: #1e40af; font-weight: 500; min-width: 160px; }
+.record-values { display: flex; gap: 12px; flex-wrap: wrap; }
+.partner-link { color: #2563eb; font-weight: 600; cursor: pointer; text-decoration: underline dotted; background: #e6f0ff; padding: 2px 10px; border-radius: 30px; display: inline-block; }
+.partner-link:hover { background: #d4e2fc; }
+.summary { background: #1e293b; color: white; border-radius: 30px; padding: 20px; margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 20px; font-weight: 500; }
+.summary div span { color: #a5f3fc; font-weight: 700; font-size: 1.3rem; margin-left: 8px; }
+.breadcrumb { color: #64748b; margin-bottom: 16px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; padding: 8px 0; }
+.breadcrumb span { color: #0f172a; font-weight: 600; cursor: pointer; display: inline-block; }
+.breadcrumb span:hover { text-decoration: underline; }
+
+/* Filter bar - fully responsive */
+.filter-bar { background: #f8fafc; border-radius: 30px; padding: 20px; margin: 20px 0; border: 1px solid #e2e8f0; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 15px; }
+.filter-chip { background: white; border: 1px solid #cbd5e1; border-radius: 40px; padding: 8px 16px; font-size: 0.9rem; cursor: pointer; transition: 0.1s; white-space: nowrap; }
+.filter-chip.active { background: #2563eb; color: white; border-color: #2563eb; }
+.filter-chip:hover { background: #e2e8f0; }
+.filter-chip.active:hover { background: #1d4ed8; }
+.range-input { width: 100%; max-width: 100px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 30px; }
+@media (max-width: 480px) { 
+  .range-input { max-width: 80px; }
+  .filter-row { gap: 8px; }
+}
+.filter-stats { background: white; border-radius: 30px; padding: 12px 20px; margin-top: 10px; font-size: 0.95rem; color: #475569; overflow-x: auto; }
+.clear-filters { color: #ef4444; cursor: pointer; text-decoration: underline; margin-left: auto; white-space: nowrap; }
+
+/* Auto-calc indicator */
+.auto-calc-badge { background: #f0f9ff; border: 1px dashed #2563eb; color: #2563eb; font-size: 0.8rem; padding: 2px 10px; border-radius: 30px; margin-left: 8px; white-space: nowrap; }
+.calc-hint { font-size: 0.85rem; color: #64748b; margin-top: 8px; font-style: italic; }
+.team-calculation { background: #f3e8ff; border-radius: 16px; padding: 16px; margin: 16px 0; border-left: 4px solid #8b5cf6; }
+.alert { padding: 16px 24px; background: #dbeafe; border-radius: 60px; color: #1e3a8a; margin: 10px 0; }
+
+/* P2P specific */
+.p2p-structure { display: flex; flex-direction: column; gap: 8px; background: white; border-radius: 16px; padding: 16px; margin: 16px 0; }
+.downline-member { display: flex; align-items: center; gap: 12px; padding: 8px; background: #f8fafc; border-radius: 12px; }
+.downline-level { background: #8b5cf6; color: white; padding: 4px 8px; border-radius: 20px; font-size: 0.8rem; min-width: 60px; text-align: center; }
+.member-card { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; flex: 1; }
+.auto-update-badge { background: #10b981; color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>
+    <span>📊 P2P USER MANAGEMENT</span>
+    <span class="p2p-badge">⚡ Team Value Auto-Sync</span>
+    <span style="margin-left: auto; font-size: 0.9rem; background: #f1f5f9; padding: 4px 12px; border-radius: 40px;">20th Month Auto-Reset</span>
+  </h2>
+  
+  <div class="button-group">
+    <button class="btn btn-primary" onclick="showAddForm()">➕ Add user</button>
+    <button class="btn btn-outline" onclick="showUpdateForm()">✏️ Update values</button>
+    <button class="btn btn-outline" onclick="showUserList('all')">👥 Show all users</button>
+    <button class="btn btn-outline" onclick="triggerMonthlyReset()">📅 Manual 20th Reset</button>
+  </div>
+
+  <div id="breadcrumb" class="breadcrumb" style="display: none;"></div>
+
+  <!-- filter bar -->
+  <div id="filterBar" class="filter-bar" style="display: none;">
+    <div class="filter-row">
+      <strong>🔍 Filters:</strong>
+      <input type="text" id="filterUserId" class="input-field" placeholder="User ID" style="max-width:150px;">
+      <input type="text" id="filterMobile" class="input-field" placeholder="Phone" style="max-width:150px;">
+      <span class="clear-filters" onclick="clearAllFilters()">✖ Clear all</span>
+    </div>
+    
+    <div class="filter-row">
+      <span style="font-weight:500;">Color:</span>
+      <span class="filter-chip" onclick="toggleColorFilter('all')" id="color-all">All</span>
+      <span class="filter-chip green" onclick="toggleColorFilter('green')" id="color-green">🟢 Green</span>
+      <span class="filter-chip red" onclick="toggleColorFilter('red')" id="color-red">🔴 Red</span>
+      <span class="filter-chip yellow" onclick="toggleColorFilter('yellow')" id="color-yellow">🟡 Yellow</span>
+      <span class="filter-chip grey" onclick="toggleColorFilter('grey')" id="color-grey">⚪ Grey</span>
+      <span class="filter-chip black" onclick="toggleColorFilter('black')" id="color-black">⚫ Black</span>
+    </div>
+    
+    <div class="filter-row" style="flex-wrap:wrap;">
+      <span style="font-weight:500;">Ranges:</span>
+      <span>Private:</span>
+      <input type="number" id="minPrivate" class="range-input" placeholder="Min"> -
+      <input type="number" id="maxPrivate" class="range-input" placeholder="Max">
+      
+      <span style="margin-left:10px;">Team:</span>
+      <input type="number" id="minTeam" class="range-input" placeholder="Min"> -
+      <input type="number" id="maxTeam" class="range-input" placeholder="Max">
+      
+      <span style="margin-left:10px;">Total:</span>
+      <input type="number" id="minTotal" class="range-input" placeholder="Min"> -
+      <input type="number" id="maxTotal" class="range-input" placeholder="Max">
+    </div>
+    
+    <div id="filterStats" class="filter-stats">⏳ Loading filters...</div>
+  </div>
+
+  <div id="formArea" class="card" style="display: none;"></div>
+  <div id="resultPanel"></div>
+</div>
+
+<script>
+// --- CONFIGURATION
+const API_URL = "https://script.google.com/macros/s/AKfycbyxQNWY8zHQrQsyWjJUsMS40n7pN8WrU2Y0ecacYlxa1naY4Z4D8S_4nyz4kAMlYUIcag/exec";
+
+let cachedData = null;
+let navStack = [];
+let allUsersList = [];
+
+// filter state
+let currentFilters = {
+  color: 'all',
+  userId: '',
+  mobile: '',
+  private: { min: null, max: null },
+  team: { min: null, max: null },
+  total: { min: null, max: null }
+};
+
+// ---------- P2P TEAM VALUE CALCULATION ----------
+function calculateTeamValue(userId, allUsers) {
+  const user = allUsers.find(u => u.id === userId);
+  if (!user) return 0;
+  
+  // If no partners, team value is 0
+  if (!user.partner1 && !user.partner2) return 0;
+  
+  let teamTotal = 0;
+  
+  // Add total value of partner 1 if exists
+  if (user.partner1) {
+    const partner1 = allUsers.find(u => u.id === user.partner1);
+    if (partner1) {
+      teamTotal += partner1.total || 0;
+      
+      // Add partner1's team members recursively (downline)
+      const partner1Team = calculateDownlineTeamValue(partner1.id, allUsers);
+      teamTotal += partner1Team;
+    }
+  }
+  
+  // Add total value of partner 2 if exists
+  if (user.partner2) {
+    const partner2 = allUsers.find(u => u.id === user.partner2);
+    if (partner2) {
+      teamTotal += partner2.total || 0;
+      
+      // Add partner2's team members recursively
+      const partner2Team = calculateDownlineTeamValue(partner2.id, allUsers);
+      teamTotal += partner2Team;
+    }
+  }
+  
+  return teamTotal;
+}
+
+function calculateDownlineTeamValue(userId, allUsers, visited = new Set()) {
+  // Prevent circular references
+  if (visited.has(userId)) return 0;
+  visited.add(userId);
+  
+  const user = allUsers.find(u => u.id === userId);
+  if (!user) return 0;
+  
+  let downlineTotal = 0;
+  
+  // Check if this user has partners who consider them as upline
+  const downlineUsers = allUsers.filter(u => u.partner1 === userId || u.partner2 === userId);
+  
+  for (const downline of downlineUsers) {
+    if (!visited.has(downline.id)) {
+      downlineTotal += downline.total || 0;
+      // Recursively add their downline
+      downlineTotal += calculateDownlineTeamValue(downline.id, allUsers, visited);
+    }
+  }
+  
+  return downlineTotal;
+}
+
+// ---------- MONTHLY RESET (20th of month) ----------
+function checkAndApplyMonthlyReset() {
+  const today = new Date();
+  const dayOfMonth = today.getDate();
+  
+  // Auto-reset on 20th of every month
+  if (dayOfMonth === 20) {
+    applyMonthlyReset();
+    return true;
+  }
+  return false;
+}
+
+function applyMonthlyReset() {
+  if (!cachedData || !allUsersList.length) return;
+  
+  console.log("Applying monthly reset (20th) - Setting private values to 0");
+  
+  // For each user, create a new record with private=0, team recalculated
+  const newRecords = [];
+  
+  allUsersList.forEach(user => {
+    // Recalculate team value based on downline
+    const newTeamValue = calculateTeamValue(user.id, allUsersList);
+    // Private becomes 0
+    const newPrivateValue = 0;
+    // Total = private (0) + team
+    const newTotalValue = newTeamValue;
+    
+    // Create new record
+    const newRecord = {
+      UserID: user.id,
+      UserName: user.name,
+      Mobile: user.mobile,
+      Partner1: user.partner1,
+      Partner2: user.partner2,
+      PrivateValue: newPrivateValue,
+      TeamValue: newTeamValue,
+      TotalValue: newTotalValue,
+      Timestamp: new Date().toISOString(),
+      Color: determineColor(newPrivateValue, newTeamValue, newTotalValue)
+    };
+    
+    newRecords.push(newRecord);
+  });
+  
+  // Here you would send these records to your backend
+  // For now, we'll simulate by adding to cachedData
+  if (newRecords.length > 0) {
+    cachedData = [...cachedData, ...newRecords];
+    showMessage(`✅ Monthly reset applied: Private values set to 0, Team values recalculated (${newRecords.length} users updated)`);
+    refreshDataAndShowAll();
+  }
+}
+
+function determineColor(privateVal, teamVal, totalVal) {
+  // Implement your color logic based on values
+  if (totalVal >= 1000) return 'black';
+  if (totalVal >= 500) return 'red';
+  if (totalVal >= 100) return 'yellow';
+  if (totalVal >= 50) return 'green';
+  return 'grey';
+}
+
+// Manual trigger for testing
+window.triggerMonthlyReset = function() {
+  if (confirm("Apply monthly reset? This will set all private values to 0 and recalculate team values.")) {
+    applyMonthlyReset();
+  }
+};
+
+// ---------- AUTO-CALCULATE TOTAL ----------
+function calculateTotal(privateVal, teamVal) {
+  return (parseFloat(privateVal) || 0) + (parseFloat(teamVal) || 0);
+}
+
+function updateTotalFromInputs(privateId, teamId, totalId) {
+  const privateVal = document.getElementById(privateId)?.value;
+  const teamVal = document.getElementById(teamId)?.value;
+  const totalField = document.getElementById(totalId);
+  
+  if (totalField) {
+    const total = calculateTotal(privateVal, teamVal);
+    totalField.value = total;
+    
+    if (privateVal || teamVal) {
+      totalField.style.backgroundColor = '#f0f9ff';
+      totalField.style.borderColor = '#2563eb';
+    } else {
+      totalField.style.backgroundColor = '#f1f5f9';
+      totalField.style.borderColor = '#cbd5e1';
+    }
+  }
+}
+
+// ---------- UI helpers ----------
+function showMessage(msg, isError = false) {
+  const panel = document.getElementById('resultPanel');
+  panel.innerHTML = `<div class="alert" style="background:${isError?'#fee2e2':'#dbeafe'}">${msg}</div>`;
+  setTimeout(() => { if (panel.innerHTML.includes(msg)) panel.innerHTML = ''; }, 5000);
+}
+
+function clearFormArea() {
+  document.getElementById('formArea').style.display = 'block';
+  document.getElementById('formArea').innerHTML = '';
+}
+
+function updateBreadcrumb() {
+  const bread = document.getElementById('breadcrumb');
+  if (navStack.length === 0) {
+    bread.style.display = 'none';
+    return;
+  }
+  bread.style.display = 'block';
+  let html = '🔍 ';
+  for (let i = 0; i < navStack.length; i++) {
+    const item = navStack[i];
+    if (i === navStack.length - 1) {
+      html += `<span>${item.name}</span>`;
+    } else {
+      html += `<span onclick="navigateToBreadcrumb(${i})">${item.name}</span> › `;
+    }
+  }
+  bread.innerHTML = html;
+}
+
+function navigateToBreadcrumb(index) {
+  navStack = navStack.slice(0, index + 1);
+  updateBreadcrumb();
+  if (navStack[index].type === 'user') {
+    showUserDetail(navStack[index].id, true);
+  } else {
+    showUserList('all', true);
+  }
+}
+
+// ---------- FILTER FUNCTIONS ----------
+function toggleColorFilter(color) {
+  document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+  document.getElementById(`color-${color}`).classList.add('active');
+  currentFilters.color = color;
+  applyFilters();
+}
+
+function clearAllFilters() {
+  document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+  document.getElementById('color-all').classList.add('active');
+  
+  document.getElementById('filterUserId').value = '';
+  document.getElementById('filterMobile').value = '';
+  document.getElementById('minPrivate').value = '';
+  document.getElementById('maxPrivate').value = '';
+  document.getElementById('minTeam').value = '';
+  document.getElementById('maxTeam').value = '';
+  document.getElementById('minTotal').value = '';
+  document.getElementById('maxTotal').value = '';
+  
+  currentFilters = {
+    color: 'all',
+    userId: '',
+    mobile: '',
+    private: { min: null, max: null },
+    team: { min: null, max: null },
+    total: { min: null, max: null }
+  };
+  
+  applyFilters();
+}
+
+function applyFilters() {
+  currentFilters.userId = document.getElementById('filterUserId')?.value.toLowerCase() || '';
+  currentFilters.mobile = document.getElementById('filterMobile')?.value.toLowerCase() || '';
+  
+  currentFilters.private.min = document.getElementById('minPrivate')?.value ? parseFloat(document.getElementById('minPrivate').value) : null;
+  currentFilters.private.max = document.getElementById('maxPrivate')?.value ? parseFloat(document.getElementById('maxPrivate').value) : null;
+  currentFilters.team.min = document.getElementById('minTeam')?.value ? parseFloat(document.getElementById('minTeam').value) : null;
+  currentFilters.team.max = document.getElementById('maxTeam')?.value ? parseFloat(document.getElementById('maxTeam').value) : null;
+  currentFilters.total.min = document.getElementById('minTotal')?.value ? parseFloat(document.getElementById('minTotal').value) : null;
+  currentFilters.total.max = document.getElementById('maxTotal')?.value ? parseFloat(document.getElementById('maxTotal').value) : null;
+  
+  renderFilteredUsers();
+}
+
+function filterUser(user) {
+  if (currentFilters.color !== 'all' && user.color !== currentFilters.color) return false;
+  if (currentFilters.userId && !user.id.toLowerCase().includes(currentFilters.userId)) return false;
+  if (currentFilters.mobile && (!user.mobile || !user.mobile.toLowerCase().includes(currentFilters.mobile))) return false;
+  
+  if (currentFilters.private.min !== null && user.private < currentFilters.private.min) return false;
+  if (currentFilters.private.max !== null && user.private > currentFilters.private.max) return false;
+  if (currentFilters.team.min !== null && user.team < currentFilters.team.min) return false;
+  if (currentFilters.team.max !== null && user.team > currentFilters.team.max) return false;
+  if (currentFilters.total.min !== null && user.total < currentFilters.total.min) return false;
+  if (currentFilters.total.max !== null && user.total > currentFilters.total.max) return false;
+  
+  return true;
+}
+
+// ---------- ADD USER FORM ----------
+function showAddForm() {
+  clearFormArea();
+  const fa = document.getElementById('formArea');
+  fa.innerHTML = `
+    <h3 style="margin-top:0">➕ Add New User <span class="auto-calc-badge">⚡ P2P Team System</span></h3>
+    <div class="form-grid">
+      <input class="input-field" id="add_userid" placeholder="User ID *">
+      <input class="input-field" id="add_username" placeholder="Full name *">
+      <input class="input-field" id="add_mobile" placeholder="Mobile number">
+      <input class="input-field" id="add_partner1" placeholder="Partner 1 ID (Upline)">
+      <input class="input-field" id="add_partner2" placeholder="Partner 2 ID (Upline)">
+      <input class="input-field" id="add_private" placeholder="Private value" type="number" value="0" oninput="updateTotalFromInputs('add_private', 'add_team', 'add_total')">
+      <input class="input-field" id="add_team" placeholder="Team (auto-calc)" type="number" readonly>
+      <input class="input-field" id="add_total" placeholder="Total (auto-calc)" type="number" readonly>
+    </div>
+    <div class="team-calculation">
+      <strong>📊 P2P Team Value Rules:</strong>
+      <ul style="margin: 8px 0 0 20px;">
+        <li>Team value = Sum of total values of all downline members</li>
+        <li>If no downline members, team value = 0</li>
+        <li>Total = Private + Team (auto-calculated)</li>
+        <li>On 20th of each month: Private resets to 0, Team recalculates</li>
+      </ul>
+    </div>
+    <button class="submit-btn" onclick="addUser()">✅ Create User with P2P Structure</button>
+  `;
+  
+  setTimeout(() => {
+    document.getElementById('add_private').value = '0';
+    updateTotalFromInputs('add_private', 'add_team', 'add_total');
+  }, 100);
+}
+
+window.addUser = function() {
+  const userid = document.getElementById('add_userid')?.value.trim();
+  const username = document.getElementById('add_username')?.value.trim();
+  const privateVal = parseFloat(document.getElementById('add_private')?.value) || 0;
+  
+  if (!userid || !username) { 
+    showMessage('User ID and Name required', true); 
+    return;
+  }
+
+  // For new user, team value starts at 0 (will be calculated when downline exists)
+  const teamVal = 0;
+  const totalVal = calculateTotal(privateVal, teamVal);
+
+  const payload = {
+    action: 'addUser',
+    userid: userid,
+    username: username,
+    mobile: document.getElementById('add_mobile')?.value.trim() || '',
+    partner1: document.getElementById('add_partner1')?.value.trim() || '',
+    partner2: document.getElementById('add_partner2')?.value.trim() || '',
+    privateValue: privateVal,
+    teamValue: teamVal,
+    totalValue: totalVal
+  };
+
+  fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+    .then(res => res.json())
+    .then(res => {
+      if (res.success) { 
+        showMessage('✅ User added to P2P network'); 
+        document.getElementById('formArea').innerHTML = '';
+        refreshDataAndShowAll();
+      }
+      else showMessage('❌ error: ' + (res.message || 'unknown'), true);
+    })
+    .catch(e => showMessage('Fetch error: ' + e.message, true));
+};
+
+// ---------- UPDATE FORM WITH TEAM RECALC ----------
+function showUpdateForm() {
+  clearFormArea();
+  const fa = document.getElementById('formArea');
+  fa.innerHTML = `
+    <h3 style="margin-top:0">📆 Update Values <span class="auto-calc-badge">⚡ Auto-recalculates team</span></h3>
+    <div class="form-grid">
+      <input class="input-field" id="up_userid" placeholder="User ID *">
+      <input class="input-field" id="up_private" placeholder="New private value" type="number" oninput="previewTeamUpdate()">
+    </div>
+    <div id="teamPreview" class="team-calculation" style="display:none;">
+      <strong>📊 Team Value Preview:</strong>
+      <div id="previewContent"></div>
+    </div>
+    <button class="submit-btn" onclick="updateUserWithTeam()">📤 Update with Team Recalc</button>
+  `;
+}
+
+window.previewTeamUpdate = function() {
+  const userid = document.getElementById('up_userid')?.value.trim();
+  if (!userid || !allUsersList.length) return;
+  
+  const user = allUsersList.find(u => u.id === userid);
+  if (!user) return;
+  
+  // Calculate team value based on downline
+  const teamValue = calculateTeamValue(userid, allUsersList);
+  const privateVal = parseFloat(document.getElementById('up_private')?.value) || 0;
+  const totalVal = privateVal + teamValue;
+  
+  document.getElementById('teamPreview').style.display = 'block';
+  document.getElementById('previewContent').innerHTML = `
+    <div>Current Team Value: <strong>${teamValue}</strong> (from downline)</div>
+    <div>New Private: <strong>${privateVal}</strong></div>
+    <div>New Total: <strong>${totalVal}</strong> = ${privateVal} + ${teamValue}</div>
+  `;
+};
+
+window.updateUserWithTeam = function() {
+  const userid = document.getElementById('up_userid')?.value.trim();
+  if (!userid) { showMessage('User ID required', true); return; }
+  
+  // Find user to get partners
+  const user = allUsersList.find(u => u.id === userid);
+  if (!user) { showMessage('User not found', true); return; }
+  
+  const privateVal = parseFloat(document.getElementById('up_private')?.value) || 0;
+  
+  // Calculate team value based on downline
+  const teamVal = calculateTeamValue(userid, allUsersList);
+  const totalVal = calculateTotal(privateVal, teamVal);
+
+  const payload = {
+    action: 'updateUser',
+    userid: userid,
+    privateValue: privateVal,
+    teamValue: teamVal,
+    totalValue: totalVal
+  };
+
+  fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+    .then(res => res.json())
+    .then(res => {
+      if (res.success) {
+        showMessage(`✅ Updated: Private=${privateVal}, Team=${teamVal} (from downline), Total=${totalVal}`);
+        document.getElementById('formArea').innerHTML = '';
+        refreshDataAndShowAll();
+      }
+      else showMessage('❌ ' + (res.message || 'update failed'), true);
+    })
+    .catch(e => showMessage('Error: ' + e.message, true));
+};
+
+// Refresh data
+function refreshDataAndShowAll() {
+  fetch(API_URL)
+    .then(res => res.json())
+    .then(json => {
+      if (json.success) {
+        cachedData = json.data || [];
+        showUserList('all', true);
+      }
+    })
+    .catch(() => {});
+}
+
+// ---------- SHOW USERS WITH P2P TEAM VALUES ----------
+async function showUserList(filterType, skipStackPush = false) {
+  if (!skipStackPush) {
+    navStack = [{ type: 'list', name: 'All users' }];
+    updateBreadcrumb();
+  }
+
+  document.getElementById('filterBar').style.display = 'block';
+  document.getElementById('formArea').style.display = 'none';
+  
+  const panel = document.getElementById('resultPanel');
+  panel.innerHTML = '<div class="alert">⏳ loading P2P network...</div>';
+
+  try {
+    const res = await fetch(API_URL);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'fetch failed');
+    
+    const records = json.data || [];
+    cachedData = records;
+
+    // Build user list with latest record
+    const userMap = new Map();
+    records.forEach(rec => {
+      const uid = rec.UserID;
+      if (!uid) return;
+      if (!userMap.has(uid)) userMap.set(uid, []);
+      userMap.get(uid).push(rec);
+    });
+
+    allUsersList = [];
+    for (let [uid, history] of userMap.entries()) {
+      history.sort((a,b) => new Date(a.Timestamp) - new Date(b.Timestamp));
+      const latest = history[history.length-1];
+      allUsersList.push({
+        id: uid,
+        name: latest.UserName || '—',
+        mobile: latest.Mobile || '',
+        private: latest.PrivateValue || 0,
+        team: latest.TeamValue || 0,
+        total: latest.TotalValue || 0,
+        color: latest.Color || 'grey',
+        partner1: latest.Partner1 || '',
+        partner2: latest.Partner2 || '',
+        history: history
+      });
+    }
+    
+    // After loading, recalculate team values based on P2P structure
+    recalculateAllTeamValues();
+    
+    // Check for monthly reset
+    checkAndApplyMonthlyReset();
+    
+    document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+    document.getElementById('color-all').classList.add('active');
+    
+    renderFilteredUsers();
+    
+  } catch (err) {
+    panel.innerHTML = `<div class="alert" style="background:#fee2e2;">❌ ${err.message}</div>`;
+  }
+}
+
+function recalculateAllTeamValues() {
+  // First pass: calculate team values based on downline
+  allUsersList.forEach(user => {
+    const calculatedTeam = calculateTeamValue(user.id, allUsersList);
+    user.team = calculatedTeam;
+    user.total = user.private + calculatedTeam;
+  });
+}
+
+function renderFilteredUsers() {
+  const filtered = allUsersList.filter(user => filterUser(user));
+  
+  const stats = document.getElementById('filterStats');
+  stats.innerHTML = `📊 Showing ${filtered.length} of ${allUsersList.length} users | Team values from downline`;
+  
+  let html = '<h3>👥 P2P Network — Team values auto-calculated from downline</h3>';
+  
+  if (filtered.length === 0) {
+    html += '<p class="alert" style="background:#fff3cd;">No users match filters</p>';
+  } else {
+    filtered.forEach(user => {
+      // Find downline count
+      const downlineCount = allUsersList.filter(u => u.partner1 === user.id || u.partner2 === user.id).length;
+      
+      html += `<div class="user-row ${user.color}">
+        <div class="user-main-info" onclick="showUserDetail('${user.id}')">
+          <span class="color-badge"></span>
+          <span class="user-id">${user.id}</span>
+          <span style="color:#475569;">${user.name}</span>
+          ${user.mobile ? `<span class="mobile-badge">📱 ${user.mobile}</span>` : ''}
+          ${downlineCount > 0 ? `<span class="team-value-badge">⬇️ ${downlineCount} downline</span>` : ''}
+        </div>
+        <div class="user-values">
+          <span>💼 P: ${user.private}</span>
+          <span class="team-value-badge">👥 Team: ${user.team}</span>
+          <span>📦 Tot: ${user.total}</span>
+          ${user.partner1 ? `<span class="partner-badge" onclick="event.stopPropagation(); showUserDetail('${user.partner1}')">⬆️ P1: ${user.partner1}</span>` : ''}
+          ${user.partner2 ? `<span class="partner-badge" onclick="event.stopPropagation(); showUserDetail('${user.partner2}')">⬆️ P2: ${user.partner2}</span>` : ''}
+        </div>
+      </div>`;
+    });
+  }
+  
+  document.getElementById('resultPanel').innerHTML = html;
+}
+
+// ---------- USER DETAIL WITH DOWNLINE ----------
+window.showUserDetail = function(userId, skipStackPush = false) {
+  document.getElementById('filterBar').style.display = 'none';
+  
+  if (!skipStackPush) {
+    navStack.push({ type: 'user', id: userId, name: `User ${userId}` });
+    updateBreadcrumb();
+  }
+
+  if (!cachedData) { showUserList('all'); return; }
+  
+  const allRecords = cachedData.filter(r => String(r.UserID) === String(userId));
+  if (allRecords.length === 0) { 
+    showMessage(`No records for user ${userId}`, true); 
+    return; 
+  }
+  
+  allRecords.sort((a,b) => new Date(a.Timestamp) - new Date(b.Timestamp));
+  
+  let sumPrivate = 0, sumTeam = 0, sumTotal = 0;
+  allRecords.forEach(r => {
+    sumPrivate += Number(r.PrivateValue) || 0;
+    sumTeam += Number(r.TeamValue) || 0;
+    sumTotal += Number(r.TotalValue) || 0;
+  });
+  
+  const latest = allRecords[allRecords.length-1];
+  const latestColor = latest.Color || 'grey';
+  const partner1 = latest.Partner1 || '';
+  const partner2 = latest.Partner2 || '';
+  const username = latest.UserName || '—';
+  const mobile = latest.Mobile || 'Not provided';
+  
+  // Find downline users
+  const downlineUsers = allUsersList.filter(u => u.partner1 === userId || u.partner2 === userId);
+  
+  let downlineHtml = '';
+  if (downlineUsers.length > 0) {
+    downlineHtml = '<div class="p2p-structure"><h4>⬇️ Downline Members (Team)</h4>';
+    downlineUsers.forEach((u, idx) => {
+      downlineHtml += `
+        <div class="downline-member">
+          <span class="downline-level">Level ${idx+1}</span>
+          <div class="member-card">
+            <span onclick="showUserDetail('${u.id}')" class="partner-link">${u.id} - ${u.name}</span>
+            <span>Total: ${u.total}</span>
+            <span class="auto-update-badge">In team value</span>
+          </div>
+        </div>
+      `;
+    });
+    downlineHtml += '</div>';
+  }
+  
+  let historyHtml = '';
+  allRecords.forEach((rec, idx) => {
+    const d = new Date(rec.Timestamp);
+    const dateStr = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const recPartner1 = rec.Partner1 || '';
+    const recPartner2 = rec.Partner2 || '';
+    
+    historyHtml += `<div class="record-item">
+      <span class="record-date">📅 ${dateStr}</span>
+      <span class="record-values">
+        <span>💵 P: ${rec.PrivateValue??0}</span>
+        <span class="team-value-badge">👥 T: ${rec.TeamValue??0}</span>
+        <span>🔢 Tot: ${rec.TotalValue??0}</span>
+        ${recPartner1 ? `<span class="partner-link" onclick="showUserDetail('${recPartner1}')">⬆️P1:${recPartner1}</span>` : ''}
+        ${recPartner2 ? `<span class="partner-link" onclick="showUserDetail('${recPartner2}')">⬆️P2:${recPartner2}</span>` : ''}
+        <span style="background:${rec.Color}; padding:4px 10px; border-radius:20px; color:white;">● ${rec.Color}</span>
+      </span>
+    </div>`;
+  });
+  
+  const partner1Name = findUserName(partner1);
+  const partner2Name = findUserName(partner2);
+  
+  const detailDiv = `
+    <div class="detail-view">
+      <h3 style="display:flex; align-items:center; gap:12px; margin-top:0; flex-wrap:wrap;">
+        <span>📋 User: ${userId}</span>
+        <span class="color-badge" style="width:24px; height:24px; background:${getColorHex(latestColor)}"></span> ${latestColor}
+        <span class="auto-update-badge">Team from downline</span>
+      </h3>
+      
+      <div style="background:white; border-radius:20px; padding:16px; margin:16px 0;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
+          <div><strong>👤 Name:</strong> ${username}</div>
+          <div><strong>📱 Mobile:</strong> ${mobile}</div>
+        </div>
+        <hr style="margin:16px 0;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;">
+          <div><strong>💼 Private:</strong> ${latest.PrivateValue||0}</div>
+          <div><strong>👥 Team (from downline):</strong> <span class="team-value-badge">${latest.TeamValue||0}</span></div>
+          <div><strong>📦 Total:</strong> ${latest.TotalValue||0}</div>
+        </div>
+        <hr>
+        <strong>🤝 Upline Partners</strong><br>
+        ${partner1 ? `<div>🔹 Partner 1: <span class="partner-link" onclick="showUserDetail('${partner1}')">${partner1} ${partner1Name ? '· '+partner1Name : ''}</span></div>` : '<div>🔹 No partner 1</div>'}
+        ${partner2 ? `<div>🔸 Partner 2: <span class="partner-link" onclick="showUserDetail('${partner2}')">${partner2} ${partner2Name ? '· '+partner2Name : ''}</span></div>` : '<div>🔸 No partner 2</div>'}
+      </div>
+      
+      ${downlineHtml}
+      
+      <div class="record-list" style="max-height:350px; overflow-y:auto;">${historyHtml}</div>
+      
+      <div class="summary">
+        <div>🧮 sum private <span>${sumPrivate.toFixed(1)}</span></div>
+        <div>🧮 sum team <span>${sumTeam.toFixed(1)}</span></div>
+        <div>🧮 sum total <span>${sumTotal.toFixed(1)}</span></div>
+        <div>⬇️ downline <span>${downlineUsers.length}</span></div>
+      </div>
+      
+      <p style="font-size:0.9rem; color:#2563eb;">* Team value = sum of total values of all downline members</p>
+    </div>
+  `;
+  
+  document.getElementById('resultPanel').innerHTML = detailDiv;
+};
+
+function findUserName(userId) {
+  if (!cachedData || !userId) return '';
+  const userRecords = cachedData.filter(r => String(r.UserID) === String(userId));
+  if (userRecords.length === 0) return '';
+  userRecords.sort((a,b) => new Date(b.Timestamp) - new Date(a.Timestamp));
+  return userRecords[0].UserName || '';
+}
+
+function getColorHex(colorName) {
+  switch(colorName) {
+    case 'green': return '#22c55e';
+    case 'red': return '#ef4444';
+    case 'yellow': return '#eab308';
+    case 'grey': return '#6b7280';
+    case 'black': return '#0c0a2a';
+    default: return '#aaa';
+  }
+}
+
+// Event listeners
+document.addEventListener('input', function(e) {
+  if (e.target.matches('#filterUserId, #filterMobile, #minPrivate, #maxPrivate, #minTeam, #maxTeam, #minTotal, #maxTotal')) {
+    applyFilters();
+  }
+});
+
+// initial load
+window.onload = () => {
+  showUserList('all');
+};
+</script>
+
+</body>
+</html>
